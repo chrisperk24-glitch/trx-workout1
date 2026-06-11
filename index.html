@@ -1,0 +1,757 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>20-Min Full Body TRX</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@400;500;600&display=swap');
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --black: #0a0a0a;
+    --steel: #1c1c1e;
+    --mid: #2c2c2e;
+    --stripe: #3a3a3c;
+    --text: #f2f2f7;
+    --muted: #8e8e93;
+    --accent: #ff6b2b;
+    --accent-dim: rgba(255,107,43,0.15);
+    --go: #34c759;
+    --rest: #0a84ff;
+  }
+
+  body {
+    background: var(--black);
+    color: var(--text);
+    font-family: 'Inter', sans-serif;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 0 0 40px;
+  }
+
+  /* HEADER */
+  header {
+    width: 100%;
+    background: var(--steel);
+    border-bottom: 1px solid var(--stripe);
+    padding: 20px 24px 16px;
+    text-align: center;
+  }
+  header .eyebrow {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 4px;
+  }
+  header h1 {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 42px;
+    letter-spacing: 0.04em;
+    line-height: 1;
+    color: var(--text);
+  }
+  header .meta {
+    margin-top: 8px;
+    font-size: 13px;
+    color: var(--muted);
+    display: flex;
+    justify-content: center;
+    gap: 16px;
+  }
+  header .meta span { display: flex; align-items: center; gap: 4px; }
+
+  /* MAIN TIMER AREA */
+  .workout-container {
+    width: 100%;
+    max-width: 480px;
+    padding: 24px 16px 0;
+  }
+
+  /* PROGRESS BAR */
+  .progress-wrap {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 20px;
+  }
+  .progress-track {
+    flex: 1;
+    height: 4px;
+    background: var(--stripe);
+    border-radius: 2px;
+    overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%;
+    background: var(--accent);
+    border-radius: 2px;
+    transition: width 0.5s ease;
+  }
+  .progress-label {
+    font-size: 12px;
+    color: var(--muted);
+    white-space: nowrap;
+  }
+
+  /* TIMER CARD */
+  .timer-card {
+    background: var(--steel);
+    border-radius: 18px;
+    border: 1px solid var(--stripe);
+    padding: 28px 24px 24px;
+    margin-bottom: 16px;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+  .timer-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 3px;
+    background: var(--accent);
+    transform-origin: left;
+    transition: transform 1s linear;
+  }
+  .timer-card.rest-mode::before { background: var(--rest); }
+
+  .phase-badge {
+    display: inline-block;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    padding: 4px 10px;
+    border-radius: 20px;
+    background: var(--accent-dim);
+    color: var(--accent);
+    margin-bottom: 12px;
+  }
+  .phase-badge.rest { background: rgba(10,132,255,0.15); color: var(--rest); }
+
+  .exercise-name {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 38px;
+    letter-spacing: 0.03em;
+    line-height: 1.05;
+    color: var(--text);
+    margin-bottom: 6px;
+    min-height: 46px;
+  }
+
+  .exercise-target {
+    font-size: 13px;
+    color: var(--muted);
+    margin-bottom: 20px;
+    min-height: 18px;
+  }
+
+  .time-display {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 96px;
+    line-height: 1;
+    letter-spacing: 0.02em;
+    color: var(--accent);
+    transition: color 0.3s;
+  }
+  .time-display.rest-time { color: var(--rest); }
+  .time-display.urgent { color: #ff3b30; }
+
+  .reps-hint {
+    font-size: 13px;
+    color: var(--muted);
+    margin-top: 8px;
+    min-height: 18px;
+  }
+
+  /* NEXT UP */
+  .next-card {
+    background: var(--mid);
+    border-radius: 12px;
+    padding: 12px 16px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 20px;
+  }
+  .next-label {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--muted);
+    white-space: nowrap;
+  }
+  .next-name {
+    font-size: 15px;
+    font-weight: 500;
+    color: var(--text);
+  }
+  .next-target {
+    font-size: 12px;
+    color: var(--muted);
+  }
+
+  /* CONTROLS */
+  .controls {
+    display: flex;
+    gap: 12px;
+    justify-content: center;
+    margin-bottom: 24px;
+  }
+  button {
+    border: none;
+    cursor: pointer;
+    font-family: 'Inter', sans-serif;
+    font-weight: 600;
+    border-radius: 12px;
+    transition: transform 0.1s, opacity 0.2s;
+  }
+  button:active { transform: scale(0.96); }
+
+  .btn-main {
+    background: var(--accent);
+    color: #fff;
+    font-size: 17px;
+    padding: 16px 48px;
+    letter-spacing: 0.02em;
+    min-width: 160px;
+  }
+  .btn-main:hover { opacity: 0.9; }
+  .btn-main:disabled { opacity: 0.4; cursor: not-allowed; }
+
+  .btn-secondary {
+    background: var(--mid);
+    color: var(--muted);
+    font-size: 14px;
+    padding: 16px 20px;
+    border: 1px solid var(--stripe);
+  }
+  .btn-secondary:hover { color: var(--text); }
+
+  /* EXERCISE LIST */
+  .exercise-list {
+    width: 100%;
+    max-width: 480px;
+    padding: 0 16px;
+  }
+  .list-header {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 10px;
+    padding: 0 4px;
+  }
+  .exercise-row {
+    display: flex;
+    align-items: center;
+    padding: 12px 14px;
+    border-radius: 10px;
+    margin-bottom: 4px;
+    transition: background 0.2s;
+    gap: 12px;
+  }
+  .exercise-row.done { opacity: 0.35; }
+  .exercise-row.active {
+    background: var(--accent-dim);
+    border: 1px solid rgba(255,107,43,0.3);
+  }
+  .exercise-row.upcoming { background: var(--steel); }
+  .ex-num {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 18px;
+    color: var(--muted);
+    width: 22px;
+    text-align: center;
+    flex-shrink: 0;
+  }
+  .exercise-row.active .ex-num { color: var(--accent); }
+  .ex-info { flex: 1; }
+  .ex-info-name { font-size: 14px; font-weight: 500; color: var(--text); }
+  .ex-info-detail { font-size: 12px; color: var(--muted); margin-top: 1px; }
+  .ex-duration {
+    font-size: 12px;
+    color: var(--muted);
+    font-weight: 500;
+    flex-shrink: 0;
+  }
+  .ex-check {
+    width: 18px; height: 18px;
+    border-radius: 50%;
+    border: 1.5px solid var(--stripe);
+    flex-shrink: 0;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .exercise-row.done .ex-check {
+    background: var(--go);
+    border-color: var(--go);
+  }
+  .exercise-row.done .ex-check::after {
+    content: '✓';
+    font-size: 10px;
+    font-weight: 700;
+    color: #fff;
+  }
+
+  /* COMPLETE SCREEN */
+  .complete-screen {
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    padding: 40px 24px;
+    text-align: center;
+    width: 100%;
+    max-width: 480px;
+  }
+  .complete-icon {
+    font-size: 64px;
+    margin-bottom: 16px;
+  }
+  .complete-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 52px;
+    letter-spacing: 0.04em;
+    color: var(--accent);
+    margin-bottom: 8px;
+  }
+  .complete-sub {
+    font-size: 15px;
+    color: var(--muted);
+    line-height: 1.5;
+    max-width: 300px;
+  }
+  .complete-stats {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 12px;
+    width: 100%;
+    margin: 28px 0;
+  }
+  .stat-box {
+    background: var(--steel);
+    border-radius: 12px;
+    padding: 16px 8px;
+    border: 1px solid var(--stripe);
+  }
+  .stat-val {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 32px;
+    color: var(--text);
+  }
+  .stat-lbl { font-size: 11px; color: var(--muted); margin-top: 2px; }
+
+  @media (max-width: 400px) {
+    header h1 { font-size: 34px; }
+    .time-display { font-size: 80px; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="eyebrow">Full Body Circuit</div>
+  <h1>TRX WORKOUT</h1>
+  <div class="meta">
+    <span>⏱ ~23 min</span>
+    <span>🔥 10 exercises</span>
+    <span>💪 2 rounds</span>
+  </div>
+</header>
+
+<div class="workout-container" id="workoutUI">
+
+  <div class="progress-wrap">
+    <div class="progress-track"><div class="progress-fill" id="progressFill" style="width:0%"></div></div>
+    <div class="progress-label" id="progressLabel">0 / 10</div>
+  </div>
+
+  <div class="timer-card" id="timerCard">
+    <div class="phase-badge" id="phaseBadge">Get Ready</div>
+    <div class="exercise-name" id="exName">Full Body TRX</div>
+    <div class="exercise-target" id="exTarget">Press Start to begin your workout</div>
+    <div class="time-display" id="timeDisplay">0:40</div>
+    <div class="reps-hint" id="repsHint"></div>
+  </div>
+
+  <div class="next-card" id="nextCard">
+    <div class="next-label">Next</div>
+    <div>
+      <div class="next-name" id="nextName">TRX Squat</div>
+      <div class="next-target" id="nextTarget">Legs · Glutes</div>
+    </div>
+  </div>
+
+  <div class="controls">
+    <button class="btn-secondary" id="resetBtn" onclick="resetWorkout()">↺</button>
+    <button class="btn-main" id="startBtn" onclick="togglePause()">START</button>
+    <button class="btn-secondary" id="skipBtn" onclick="skipExercise()">Skip →</button>
+  </div>
+</div>
+
+<div class="exercise-list">
+  <div class="list-header">Workout Plan — 2 Rounds</div>
+  <div id="exerciseList"></div>
+</div>
+
+<div class="complete-screen" id="completeScreen">
+  <div class="complete-icon">🏆</div>
+  <div class="complete-title">WORKOUT DONE</div>
+  <div class="complete-sub">20 minutes. Full body. No excuses. That's how it's done.</div>
+  <div class="complete-stats">
+    <div class="stat-box"><div class="stat-val">20</div><div class="stat-lbl">minutes</div></div>
+    <div class="stat-box"><div class="stat-val">10</div><div class="stat-lbl">exercises</div></div>
+    <div class="stat-box"><div class="stat-val">2</div><div class="stat-lbl">rounds</div></div>
+  </div>
+  <button class="btn-main" onclick="resetWorkout()">DO IT AGAIN</button>
+</div>
+
+<script>
+// ── Audio Engine (Web Audio API — no external files needed) ──────────────
+const AudioCtx = window.AudioContext || window.webkitAudioContext;
+let audioCtx = null;
+
+function getAudioCtx() {
+  if (!audioCtx) audioCtx = new AudioCtx();
+  return audioCtx;
+}
+
+function playTone(freq, type, duration, volume = 0.4, startTime = 0) {
+  const ctx = getAudioCtx();
+  const osc = ctx.createOscillator();
+  const gain = ctx.createGain();
+  osc.connect(gain);
+  gain.connect(ctx.destination);
+  osc.type = type;
+  osc.frequency.setValueAtTime(freq, ctx.currentTime + startTime);
+  gain.gain.setValueAtTime(volume, ctx.currentTime + startTime);
+  gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + startTime + duration);
+  osc.start(ctx.currentTime + startTime);
+  osc.stop(ctx.currentTime + startTime + duration + 0.05);
+}
+
+// Single short beep — used for countdown ticks
+function beepTick() { playTone(880, 'sine', 0.08, 0.25); }
+
+// Double high beep — "go!" signal (work starts)
+function beepGo() {
+  playTone(880, 'sine', 0.12, 0.5, 0);
+  playTone(1100, 'sine', 0.18, 0.55, 0.15);
+}
+
+// Low single beep — "rest" signal
+function beepRest() { playTone(440, 'sine', 0.25, 0.45); }
+
+// Fanfare — workout complete
+function beepFinish() {
+  [[523, 0], [659, 0.18], [784, 0.36], [1047, 0.54]].forEach(([f, t]) => {
+    playTone(f, 'triangle', 0.3, 0.5, t);
+  });
+}
+
+// Resume AudioContext on first user interaction (browser policy)
+function unlockAudio() {
+  if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
+}
+document.addEventListener('click', unlockAudio, { once: true });
+
+const EXERCISES = [
+  { name: "TRX Single-Leg Squat", target: "Legs · Glutes · Balance", work: 80, rest: 20, hint: "Switch legs at 40s — free leg extended forward, sit back into the squat" },
+  { name: "TRX Row",            target: "Back · Biceps",          work: 40, rest: 20, hint: "Keep body rigid — squeeze shoulder blades at top" },
+  { name: "TRX Atomic Push-Up", target: "Chest · Triceps · Core", work: 40, rest: 20, hint: "Push up, then tuck both knees to chest — control the extension back out" },
+  { name: "TRX Lunge",          target: "Legs · Stability",       work: 80, rest: 20, hint: "Switch legs at 40s — rear foot in strap, front knee tracks over toe" },
+  { name: "TRX Plank",          target: "Core · Shoulders",       work: 40, rest: 20, hint: "Feet in straps — hold a rigid straight line" },
+  { name: "TRX Hip Press",      target: "Glutes · Hamstrings",    work: 40, rest: 20, hint: "Heels in straps — drive hips to ceiling" },
+  { name: "TRX Bicep Curl",     target: "Biceps · Forearms",      work: 40, rest: 20, hint: "Elbows fixed — lean back to increase resistance" },
+  { name: "TRX Tricep Press",   target: "Triceps · Shoulders",    work: 40, rest: 20, hint: "Lean forward — extend arms fully on each rep" },
+  { name: "TRX Mountain Climber", target: "Core · Cardio",        work: 40, rest: 20, hint: "Feet in straps — drive knees fast to chest" },
+  { name: "TRX Chest Fly",      target: "Chest · Shoulders",      work: 40, rest: 20, hint: "Slight elbow bend — slow eccentric on the way out" },
+];
+
+const ROUNDS = 2;
+const PREP_TIME = 5;
+
+let currentRound = 1;
+let currentEx = 0;
+let isWork = false;
+let timeLeft = 0;
+let timerInterval = null;
+let isRunning = false;
+let started = false;
+let isPreparing = true;
+let prepTimeLeft = PREP_TIME;
+
+function totalExercises() { return EXERCISES.length * ROUNDS; }
+function doneCount() { return (currentRound - 1) * EXERCISES.length + currentEx + (isWork ? 0 : 0); }
+
+function buildList() {
+  const list = document.getElementById('exerciseList');
+  list.innerHTML = '';
+  for (let r = 0; r < ROUNDS; r++) {
+    for (let i = 0; i < EXERCISES.length; i++) {
+      const e = EXERCISES[i];
+      const globalIdx = r * EXERCISES.length + i;
+      const row = document.createElement('div');
+      row.className = 'exercise-row upcoming';
+      row.id = `row-${globalIdx}`;
+      row.innerHTML = `
+        <div class="ex-check"></div>
+        <div class="ex-num">${globalIdx + 1}</div>
+        <div class="ex-info">
+          <div class="ex-info-name">${e.name}${ROUNDS > 1 ? ` <span style="color:var(--muted);font-size:11px">R${r+1}</span>` : ''}</div>
+          <div class="ex-info-detail">${e.target}</div>
+        </div>
+        <div class="ex-duration">${e.work}s</div>
+      `;
+      list.appendChild(row);
+    }
+  }
+}
+
+function updateListState() {
+  const curGlobal = (currentRound - 1) * EXERCISES.length + currentEx;
+  for (let g = 0; g < totalExercises(); g++) {
+    const row = document.getElementById(`row-${g}`);
+    if (!row) continue;
+    row.className = 'exercise-row ' + (g < curGlobal ? 'done' : g === curGlobal ? 'active' : 'upcoming');
+  }
+}
+
+function updateUI() {
+  const ex = EXERCISES[currentEx];
+  const badge = document.getElementById('phaseBadge');
+  const nameEl = document.getElementById('exName');
+  const targetEl = document.getElementById('exTarget');
+  const timeEl = document.getElementById('timeDisplay');
+  const hintEl = document.getElementById('repsHint');
+  const card = document.getElementById('timerCard');
+  const nextCard = document.getElementById('nextCard');
+
+  if (isPreparing) {
+    badge.textContent = 'Get Ready';
+    badge.className = 'phase-badge';
+    nameEl.textContent = EXERCISES[0].name;
+    targetEl.textContent = EXERCISES[0].target;
+    timeEl.textContent = `0:0${prepTimeLeft}`;
+    timeEl.className = 'time-display';
+    hintEl.textContent = '';
+    card.classList.remove('rest-mode');
+    updateNextCard(0);
+    return;
+  }
+
+  if (isWork) {
+    badge.textContent = `Round ${currentRound} · Work`;
+    badge.className = 'phase-badge';
+    nameEl.textContent = ex.name;
+    targetEl.textContent = ex.target;
+    hintEl.textContent = ex.hint;
+    card.classList.remove('rest-mode');
+  } else {
+    badge.textContent = 'Rest';
+    badge.className = 'phase-badge rest';
+    nameEl.textContent = 'REST';
+    hintEl.textContent = 'Breathe — next exercise coming up';
+    card.classList.add('rest-mode');
+  }
+
+  const mins = Math.floor(timeLeft / 60);
+  const secs = timeLeft % 60;
+  timeEl.textContent = `${mins}:${secs < 10 ? '0' + secs : secs}`;
+  if (secs <= 5 && secs > 0 && isWork) {
+    timeEl.className = 'time-display urgent';
+  } else if (!isWork) {
+    timeEl.className = 'time-display rest-time';
+  } else {
+    timeEl.className = 'time-display';
+  }
+
+  // progress
+  const done = (currentRound - 1) * EXERCISES.length + currentEx;
+  const total = totalExercises();
+  const pct = Math.round((done / total) * 100);
+  document.getElementById('progressFill').style.width = pct + '%';
+  document.getElementById('progressLabel').textContent = `${done} / ${total}`;
+
+  // next card
+  updateNextCard();
+  updateListState();
+}
+
+function updateNextCard(overrideIdx) {
+  const nextCard = document.getElementById('nextCard');
+  let nextIdx = typeof overrideIdx !== 'undefined' ? overrideIdx : null;
+
+  if (nextIdx === null) {
+    if (!isWork) {
+      nextIdx = currentEx; // after rest, same exercise continues? No — after rest, next exercise
+      // actually: rest comes after work, then next exercise
+      let ni = currentEx + 1;
+      let nr = currentRound;
+      if (ni >= EXERCISES.length) { ni = 0; nr++; }
+      if (nr > ROUNDS) {
+        nextCard.querySelector('.next-name').textContent = 'Finish Line!';
+        nextCard.querySelector('.next-target').textContent = 'Last exercise';
+        return;
+      }
+      nextCard.querySelector('.next-name').textContent = EXERCISES[ni].name;
+      nextCard.querySelector('.next-target').textContent = EXERCISES[ni].target;
+      return;
+    } else {
+      // during work, next is rest
+      nextCard.querySelector('.next-name').textContent = 'Rest';
+      nextCard.querySelector('.next-target').textContent = EXERCISES[currentEx].rest + 's recovery';
+      return;
+    }
+  }
+  nextCard.querySelector('.next-name').textContent = EXERCISES[nextIdx].name;
+  nextCard.querySelector('.next-target').textContent = EXERCISES[nextIdx].target;
+}
+
+function tick() {
+  if (isPreparing) {
+    prepTimeLeft--;
+    if (prepTimeLeft <= 0) {
+      isPreparing = false;
+      isWork = true;
+      timeLeft = EXERCISES[0].work;
+      beepGo(); // workout begins
+    } else if (prepTimeLeft <= 3) {
+      beepTick(); // countdown beeps: 3, 2, 1
+    }
+    updateUI();
+    return;
+  }
+
+  timeLeft--;
+
+  // Mid-point alert for double-duration exercises (switch legs cue)
+  if (isWork && timeLeft === Math.floor(EXERCISES[currentEx].work / 2) && EXERCISES[currentEx].work > 40) {
+    beepRest(); // distinct tone signals leg switch
+  }
+
+  // Countdown beeps in final 3 seconds of any phase
+  if (timeLeft > 0 && timeLeft <= 3) {
+    beepTick();
+  }
+
+  if (timeLeft <= 0) {
+    if (isWork) {
+      // work → rest
+      isWork = false;
+      timeLeft = EXERCISES[currentEx].rest;
+      beepRest();
+    } else {
+      // rest → next exercise
+      currentEx++;
+      if (currentEx >= EXERCISES.length) {
+        currentEx = 0;
+        currentRound++;
+      }
+      if (currentRound > ROUNDS) {
+        clearInterval(timerInterval);
+        isRunning = false;
+        beepFinish();
+        showComplete();
+        return;
+      }
+      isWork = true;
+      timeLeft = EXERCISES[currentEx].work;
+      beepGo();
+    }
+  }
+  updateUI();
+}
+
+function togglePause() {
+  unlockAudio();
+  if (!started) {
+    started = true;
+    isPreparing = true;
+    prepTimeLeft = PREP_TIME;
+    isWork = false;
+    document.getElementById('startBtn').textContent = 'PAUSE';
+    isRunning = true;
+    timerInterval = setInterval(tick, 1000);
+    updateUI();
+    return;
+  }
+  if (isRunning) {
+    clearInterval(timerInterval);
+    isRunning = false;
+    document.getElementById('startBtn').textContent = 'RESUME';
+  } else {
+    isRunning = true;
+    timerInterval = setInterval(tick, 1000);
+    document.getElementById('startBtn').textContent = 'PAUSE';
+  }
+}
+
+function skipExercise() {
+  if (!started) return;
+  if (isPreparing) {
+    isPreparing = false;
+    isWork = true;
+    timeLeft = EXERCISES[0].work;
+    updateUI();
+    return;
+  }
+  currentEx++;
+  isWork = true;
+  if (currentEx >= EXERCISES.length) {
+    currentEx = 0;
+    currentRound++;
+  }
+  if (currentRound > ROUNDS) {
+    clearInterval(timerInterval);
+    showComplete();
+    return;
+  }
+  timeLeft = EXERCISES[currentEx].work;
+  updateUI();
+}
+
+function resetWorkout() {
+  clearInterval(timerInterval);
+  isRunning = false;
+  started = false;
+  isPreparing = false;
+  currentRound = 1;
+  currentEx = 0;
+  isWork = false;
+  timeLeft = EXERCISES[0].work;
+  document.getElementById('startBtn').textContent = 'START';
+  document.getElementById('completeScreen').style.display = 'none';
+  document.getElementById('workoutUI').style.display = '';
+  document.querySelector('.exercise-list').style.display = '';
+  document.getElementById('phaseBadge').textContent = 'Get Ready';
+  document.getElementById('exName').textContent = 'Full Body TRX';
+  document.getElementById('exTarget').textContent = 'Press Start to begin your workout';
+  document.getElementById('timeDisplay').textContent = '1:20';
+  document.getElementById('timeDisplay').className = 'time-display';
+  document.getElementById('repsHint').textContent = '';
+  document.getElementById('progressFill').style.width = '0%';
+  document.getElementById('progressLabel').textContent = '0 / ' + totalExercises();
+  document.getElementById('timerCard').classList.remove('rest-mode');
+  buildList();
+  updateNextCard(0);
+}
+
+function showComplete() {
+  document.getElementById('workoutUI').style.display = 'none';
+  document.querySelector('.exercise-list').style.display = 'none';
+  document.getElementById('completeScreen').style.display = 'flex';
+}
+
+buildList();
+updateNextCard(0);
+</script>
+</body>
+</html>
